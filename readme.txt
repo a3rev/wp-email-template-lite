@@ -3,7 +3,7 @@ Contributors: a3rev, nguyencongtuan
 Tags: wordpress email template, wordpress email, email, email template, contact, contact forms,  wp e-commerce email, woocommerce email, contact form 7, e-commerce email, comment forms, comments, forms
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 2.8.7
+Stable tag: 2.8.8
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -148,6 +148,9 @@ The manual installation method involves down loading our plugin and uploading it
 
 
 == Changelog ==
+
+= 2.8.8 - 2026/12/10 =
+* Fix - WordPress 7.2: the a3 menu icon in the admin sidebar now lines up with its label instead of sitting too high
 
 = 2.8.7 - 2026/07/02 =
 * Security - Add nonce verification to the send-test-email settings action
@@ -875,6 +878,9 @@ This security release follows a full security audit with code refactoring, secur
 
 
 == Upgrade Notice ==
+
+= 2.8.8 =
+This maintenance release fixes the position of the a3 menu icon in the admin sidebar on WordPress 7.2.
 
 = 2.8.7 =
 This release includes security hardening for the plugin settings pages.
