@@ -359,7 +359,7 @@ Gothica minim lectores demonstraverunt ut soluta. Sequitur quam exerci veniam al
 	}
 
 	public static function admin_sidebar_menu_css() {
-		wp_enqueue_style( 'a3rev-wp-et-admin-sidebar-menu-style', WP_EMAIL_TEMPLATE_CSS_URL . '/admin_sidebar_menu.css' );
+		wp_enqueue_style( 'a3rev-wp-et-admin-sidebar-menu-style', WP_EMAIL_TEMPLATE_CSS_URL . '/admin_sidebar_menu.css', array(), WP_EMAIL_TEMPLATE_VERSION );
 	}
 
 	public static function plugin_extension_box( $boxes = array() ) {
