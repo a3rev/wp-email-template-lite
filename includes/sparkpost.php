@@ -226,13 +226,18 @@ class WP_Email_Template_SparkPost_Functions
 			//unset( $sparkpost_message['customHeaders']['To'] );
 			//unset( $sparkpost_message['customHeaders']['Reply-To'] );
 
+			// Same as wp_mail(): the type the email declares, plain text when it declares none
 			if ( !isset( $content_type ) ) {
-				$content_type = 'text/html';
+				$content_type = 'text/plain';
 			}
 
 			$content_type = apply_filters( 'wp_mail_content_type', $content_type );
 
-			if ( 'text/html' == $content_type ) {
+			$is_text_plain = \A3Rev\EmailTemplate\Functions::is_text_plain( $content_type );
+			if ( $is_text_plain ) {
+				$sparkpost_message['text'] = $sparkpost_message['html'];
+				unset( $sparkpost_message['html'] );
+			} elseif ( 'text/html' == $content_type ) {
 				$sparkpost_message['text'] = '';
 			} else {
 				$original_message_plain_text = html_entity_decode(
@@ -247,7 +252,7 @@ class WP_Email_Template_SparkPost_Functions
 			if ( '' != trim( $sparkpost_template_id ) ) {
 				$sparkpost_message['template'] = $sparkpost_template_id;
 				$sparkpost_message['substitutionData'] = array(
-					'content'   => $original_message,
+					'content'   => $is_text_plain ? nl2br( esc_html( $original_message ) ) : $original_message,
 					'subject'   => $sparkpost_message['subject'],
 					'from_name' => $sparkpost_message['from_email'],
 				);
@@ -263,7 +268,11 @@ class WP_Email_Template_SparkPost_Functions
 			delete_option( 'wp_et_sparkpost_sent_email_error' );
 			return true;
 		} catch ( Exception $e ) {
-			update_option( 'wp_et_sparkpost_sent_email_error', $e->getMessage() . '<br />' . $e->getApiMessage() . '. ' . $e->getApiDescription() );
+			$error_message = $e->getMessage();
+			if ( method_exists( $e, 'getApiMessage' ) ) {
+				$error_message .= '<br />' . $e->getApiMessage() . '. ' . $e->getApiDescription();
+			}
+			update_option( 'wp_et_sparkpost_sent_email_error', $error_message );
 			return false;
 		}
 	}
@@ -282,6 +291,9 @@ class WP_Email_Template_SparkPost_Functions
         $new_attachments = array();
         if ( is_array( $attachments ) && count( $attachments ) > 0 ) {
 	        foreach ( $attachments as $attachment ) {
+	            // Same as wp_mail(): the email goes without a file that can't be read
+	            if ( ! @is_file( $attachment ) || ! is_readable( $attachment ) ) continue;
+
 	            try {
 	                $new_attachments[] = self::get_attachment_struct($attachment);
 	            } catch ( Exception $e ) {

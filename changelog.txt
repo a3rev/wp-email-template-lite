@@ -1,5 +1,15 @@
 *** WP Email Template Changelog ***
 
+= 2.8.9 - 2026/12/21 =
+* Security - Tighten input and permission checks and escape output in the email template and the email sending options
+* Fix - The plain text version of an email is now always made from that same email when several emails are sent together
+* Fix - Errors returned by Mandrill and SparkPost are now handled and shown to administrators
+* Fix - An email that Mandrill has queued or scheduled counts as sent, and one it has rejected is shown to administrators
+* Fix - An email with an attachment that can't be found is now sent without that file by the Mandrill and SparkPost API, the same as WordPress does
+* Fix - An emoji in a plain text email stays as it is when several emails are sent together
+* Tweak - A plain text email that does not use the template is now sent as plain text, the same as WordPress does, with every sending option including the Mandrill and SparkPost API. A plugin that sends HTML emails has to declare the text/html content type
+* Tweak - The clean up on deletion option also removes the saved SparkPost settings and the last sending error
+
 = 2.8.8 - 2026/12/10 =
 * Fix - WordPress 7.2: the a3 menu icon in the admin sidebar now lines up with its label instead of sitting too high
 * Tweak - The admin menu stylesheet now loads with the plugin version, so browsers fetch the updated file after each update

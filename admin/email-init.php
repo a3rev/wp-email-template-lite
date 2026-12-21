@@ -77,6 +77,12 @@ add_action('woocommerce_email_footer', array('\A3Rev\EmailTemplate\Hook_Filter',
 // Add container for Gravity table
 add_filter( 'gform_pre_replace_merge_tags', array( '\A3Rev\EmailTemplate\Hook_Filter', 'add_container_gravity_table' ), 0, 7 );
 
+// Also taken off before WordPress reads the type of the next email for its emoji
+add_filter( 'wp_mail', function( $email_data ) {
+	remove_filter( 'wp_mail_content_type', array( '\A3Rev\EmailTemplate\Hook_Filter', 'set_content_type' ), 101 );
+	return $email_data;
+}, 1 );
+
 // Apply the email template to wp_mail of wordpress
 add_filter('wp_mail', array('\A3Rev\EmailTemplate\Hook_Filter', 'change_wp_mail'), 20);
 

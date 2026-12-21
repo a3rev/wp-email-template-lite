@@ -144,6 +144,7 @@ class Send_Wp_Emails_Functions
 				add_action( 'admin_notices', array( $this, 'wp_mail_declared' ) );
 			} else {
 				add_action( 'admin_notices', array( $this, 'mandrill_api_key_invalid' ) );
+				add_action( 'admin_notices', array( $this, 'mandrill_send_email_error_notice' ) );
 
 				// Check if Mandrill API Key don't have invalid message then define wp_mail function before w_mail of wp-includes/pluggable.php
 				if ( get_option( 'wp_et_mandrill_api_key_valid', 0 ) == 1 ) {
@@ -189,6 +190,8 @@ class Send_Wp_Emails_Functions
 	}
 	
 	public function mandrill_api_key_invalid() {
+		if ( ! current_user_can( 'manage_options' ) ) return;
+
 		if ( in_array (basename($_SERVER['PHP_SELF']), array('admin.php') ) && isset( $_GET['page'] ) && sanitize_key( $_GET['page'] ) == 'send_wp_emails' ) return;
 		
 		if ( get_option( 'wp_et_mandrill_api_key_valid', 0 ) != 1 ) {
@@ -197,8 +200,10 @@ class Send_Wp_Emails_Functions
 	}
 	
 	public function mandrill_send_email_error_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) return;
+
 		if ( get_option( 'wp_et_mandrill_sent_email_error', '' ) != '' ) {
-			echo '<div class="error"><p>'. get_option( 'wp_et_mandrill_sent_email_error', '' ) . '</p></div>';
+			echo '<div class="error"><p>'. esc_html( get_option( 'wp_et_mandrill_sent_email_error', '' ) ) . '</p></div>';
 			delete_option( 'wp_et_mandrill_sent_email_error' );
 		}
 	}
@@ -222,7 +227,7 @@ class Send_Wp_Emails_Functions
 				return true;
 			else
 				return false;
-		} catch ( Mandrill_Error $e ) {
+		} catch ( \Mandrill_Error $e ) {
 			return false;
 		}
 	}
@@ -365,6 +370,11 @@ class Send_Wp_Emails_Functions
 							case 'reply-to':
 						            $mandrill_message['headers'][trim( $name )] = trim( $content );
 								break;
+							case 'content-type':
+								if ( '' !== $content ) {
+									$content_type = trim( current( explode( ';', $content ) ) );
+								}
+								break;
 							case 'importance':
 							case 'x-priority':
 							case 'x-msmail-priority':
@@ -380,6 +390,13 @@ class Send_Wp_Emails_Functions
 				}
 			}
 			
+			// Same as wp_mail(): the type the email declares, plain text when it declares none
+			$content_type = apply_filters( 'wp_mail_content_type', isset( $content_type ) ? $content_type : 'text/plain' );
+			if ( Functions::is_text_plain( $content_type ) ) {
+				$mandrill_message['text'] = $mandrill_message['html'];
+				unset( $mandrill_message['html'] );
+			}
+
 			 // Adding a Reply-To header
 			if ( !in_array( 'reply-to', array_map( 'strtolower', array_keys($mandrill_message['headers']) ) ) ) {
 				$mandrill_message['headers']['Reply-To'] = get_option('admin_email');
@@ -452,24 +469,26 @@ class Send_Wp_Emails_Functions
 			
 			$result = $mandrill->messages->send( $mandrill_message );
 			
-			if ( is_array( $result ) && $result[0]['status'] == 'sent' )
-				return true;		
-			else
-				return false;
-		} catch ( Exception $e ) {
+			$status = isset( $result[0]['status'] ) ? $result[0]['status'] : 'unknown';
+			if ( in_array( $status, array( 'sent', 'queued', 'scheduled' ) ) )
+				return true;
+
+			$this->set_mandrill_send_email_error( sprintf( __( 'Mandrill did not send the email. Status: %s', 'wp-email-template' ), $status ) );
+			return false;
+		} catch ( \Exception $e ) {
 			$this->set_mandrill_send_email_error( $e->getMessage() );
 			return false;
 		}
 	}
 
 	public function sparkpost_send_email_error_notice() {
-		if ( ! is_admin() ) return;
+		if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) return;
 
 		$sparkpost_api_error = get_option( 'wp_et_sparkpost_sent_email_error', '' );
 		if ( $sparkpost_api_error != '' && ! isset( $_POST['wp-email-template-send-test-email-now'] ) ) {
 			update_option( 'wp_et_sparkpost_sent_email_error_debug', $sparkpost_api_error );
 			delete_option( 'wp_et_sparkpost_sent_email_error' );
-			echo '<div class="error"><p>'. __( "WP Email Template - SparkPost: ", 'wp-email-template' ) . '</p><p>'. $sparkpost_api_error .'</p></div>';
+			echo '<div class="error"><p>'. __( "WP Email Template - SparkPost: ", 'wp-email-template' ) . '</p><p>'. wp_kses( $sparkpost_api_error, array( 'br' => array() ) ) .'</p></div>';
 		}
 	}
 	
@@ -508,7 +527,7 @@ class Send_Wp_Emails_Functions
 		if ( $wp_et_send_wp_emails_general['email_sending_option'] == 'provider' && $get_email_delivery_provider == 'sparkpost' ) {
 			$sparkpost_api_error = get_option( 'wp_et_sparkpost_sent_email_error', '' );
 			if ( $sparkpost_api_error != '' ) {
-				echo '<div class="error"><p>'. __( "WP Email Template - SparkPost: ", 'wp-email-template' ) . '</p><p>'. $sparkpost_api_error .'</p></div>';
+				echo '<div class="error"><p>'. __( "WP Email Template - SparkPost: ", 'wp-email-template' ) . '</p><p>'. wp_kses( $sparkpost_api_error, array( 'br' => array() ) ) .'</p></div>';
 			}
 		}
 

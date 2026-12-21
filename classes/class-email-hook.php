@@ -220,6 +220,11 @@ Gothica minim lectores demonstraverunt ut soluta. Sequitur quam exerci veniam al
 			return $phpmailer;
 		}
 
+		// An email that is still plain text has no HTML part
+		if ( Functions::is_text_plain( $phpmailer->ContentType ) ) {
+			return $phpmailer;
+		}
+
 		if ( 'multipart' == $wp_email_template_general['email_content_type'] ) {
 			if ( empty( $phpmailer->AltBody ) ) {
 				global $wp_email_original_message;
@@ -235,6 +240,10 @@ Gothica minim lectores demonstraverunt ut soluta. Sequitur quam exerci veniam al
 	}
 
 	public static function change_wp_mail( $email_data=array() ) {
+		// Don't carry over anything from the previous email of this request
+		global $wp_email_original_message;
+		$wp_email_original_message = '';
+
 		// Decode subject
 		if ( function_exists( 'wp_specialchars_decode' ) ) {
 			$email_data['subject'] = wp_specialchars_decode( $email_data['subject'], ENT_QUOTES );
@@ -286,19 +295,24 @@ Gothica minim lectores demonstraverunt ut soluta. Sequitur quam exerci veniam al
 			$content_type = 'text/plain';
 		}
 
+		// Our own filter from the previous email of this request must not change the original type of this one
+		remove_filter( 'wp_mail_content_type', array( '\A3Rev\EmailTemplate\Hook_Filter', 'set_content_type' ), 101 );
+
 		$content_type = apply_filters( 'wp_mail_content_type', $content_type );
-		if ( 'text/plain' !== $content_type ) {
+		if ( ! Functions::is_text_plain( $content_type ) ) {
 			$is_text_plain = false;
 		}
 
-		$email_heading = $email_data['subject'] ;
-		global $wp_email_original_message;
+		$email_heading = esc_html( $email_data['subject'] );
 		if ( isset( $email_data['message'] ) && stristr( $email_data['message'], '<!--NO_USE_EMAIL_TEMPLATE-->' ) === false ) {
 			$wp_email_original_message = $email_data['message'];
 			$email_data['message'] = Functions::email_content( $email_heading, $email_data['message'], false, $is_text_plain );
 		} elseif ( isset( $email_data['html'] ) && stristr( $email_data['html'], '<!--NO_USE_EMAIL_TEMPLATE-->' ) === false ) {
 			$wp_email_original_message = $email_data['html'];
 			$email_data['html'] = Functions::email_content( $email_heading, $email_data['html'], false, $is_text_plain );
+		} elseif ( $is_text_plain && isset( $email_data['message'] ) ) {
+			// Plain text would show the marker
+			$email_data['message'] = str_ireplace( '<!--NO_USE_EMAIL_TEMPLATE-->', '', $email_data['message'] );
 		}
 
 		return $email_data;
