@@ -149,7 +149,7 @@ The manual installation method involves down loading our plugin and uploading it
 
 == Changelog ==
 
-= 2.8.9 - 2026/12/21 =
+= 2.8.9 - 2026/12/22 =
 * Security - Tighten input and permission checks and escape output in the email template and the email sending options
 * Fix - The plain text version of an email is now always made from that same email when several emails are sent together
 * Fix - Errors returned by Mandrill and SparkPost are now handled and shown to administrators
