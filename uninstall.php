@@ -38,6 +38,12 @@ if ( get_option( $plugin_key . '_clean_on_deletion' ) == 1 ) {
     delete_option('wp_et_smtp_provider_configuration');
     delete_option('wp_et_gmail_smtp_provider_configuration');
     delete_option('wp_et_mandrill_provider_configuration');
+    delete_option('wp_et_sparkpost_provider_configuration');
+    delete_option('wp_et_sparkpost_sent_email_error');
+    delete_option('wp_et_sparkpost_sent_email_error_debug');
+    delete_option('wp_et_mandrill_sent_email_error');
+    delete_option('wp_et_mandrill_api_key_valid');
+    delete_option('wp_email_template_exclude_emails');
     delete_option('wp_email_template_test_send_email');
 
     delete_option($plugin_key . '_clean_on_deletion');

@@ -262,6 +262,12 @@ class Mandrill {
 	        $attachments = explode( "\n", str_replace( "\r\n", "\n", $attachments ) );
 	        
         foreach ( $attachments as $index => $attachment ) {
+            // Same as wp_mail(): the email goes without a file that can't be read
+            if ( ! @is_file( $attachment ) || ! is_readable( $attachment ) ) {
+                unset( $attachments[$index] );
+                continue;
+            }
+
             try {
                 $attachments[$index] = $this->getAttachmentStruct($attachment);
             } catch ( Exception $e ) {
@@ -270,7 +276,7 @@ class Mandrill {
             }
         }
         
-        return $attachments;
+        return array_values( $attachments );
     }
 	
 	public function getAttachmentStruct($path) {

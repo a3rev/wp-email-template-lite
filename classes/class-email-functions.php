@@ -375,6 +375,11 @@ class Functions
 		return $template_html;
 	}
 
+	// Only text/html and multipart types carry HTML, any other type is handled as plain text
+	public static function is_text_plain( $content_type='' ) {
+		return 1 !== preg_match( '/^\s*(text\/html|multipart\/)/i', (string) $content_type );
+	}
+
 	public static function email_content($email_heading='', $message='', $preview_mode=false, $is_text_plain=false) {
 		global $wp_email_template_general;
 		$html = '';

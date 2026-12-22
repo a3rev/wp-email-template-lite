@@ -3,7 +3,7 @@ Contributors: a3rev, nguyencongtuan
 Tags: wordpress email template, wordpress email, email, email template, contact, contact forms,  wp e-commerce email, woocommerce email, contact form 7, e-commerce email, comment forms, comments, forms
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 2.8.8
+Stable tag: 2.8.9
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -149,6 +149,17 @@ The manual installation method involves down loading our plugin and uploading it
 
 == Changelog ==
 
+= 2.8.9 - 2026/12/22 =
+* This maintenance release has security hardening and bug fixes - please run this update now.
+* Security - Tighten input and permission checks and escape output in the email template and the email sending options
+* Fix - The plain text version of an email is now always made from that same email when several emails are sent together
+* Fix - Errors returned by Mandrill and SparkPost are now handled and shown to administrators
+* Fix - An email that Mandrill has queued or scheduled counts as sent, and one it has rejected is shown to administrators
+* Fix - An email with an attachment that can't be found is now sent without that file by the Mandrill and SparkPost API, the same as WordPress does
+* Fix - An emoji in a plain text email stays as it is when several emails are sent together
+* Tweak - A plain text email that does not use the template is now sent as plain text, the same as WordPress does, with every sending option including the Mandrill and SparkPost API. A plugin that sends HTML emails has to declare the text/html content type
+* Tweak - The clean up on deletion option also removes the saved SparkPost settings and the last sending error
+
 = 2.8.8 - 2026/12/10 =
 * Fix - WordPress 7.2: the a3 menu icon in the admin sidebar now lines up with its label instead of sitting too high
 * Tweak - The admin menu stylesheet now loads with the plugin version, so browsers fetch the updated file after each update
@@ -191,6 +202,9 @@ The manual installation method involves down loading our plugin and uploading it
 The full changelog, back to 1.0.0, is in [changelog.txt](https://plugins.svn.wordpress.org/wp-email-template/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 2.8.9 =
+This release includes security hardening for the email template and the email sending options.
 
 = 2.8.8 =
 This maintenance release fixes the position of the a3 menu icon in the admin sidebar on WordPress 7.2, and has compatibility with WordPress 7.2 and WooCommerce 11.3.
